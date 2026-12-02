@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0d9488">
+<title>WA Guard</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --bg: #0f172a; --card: #1e293b; --card2: #273449;
+    --text: #e2e8f0; --muted: #94a3b8; --line: #334155;
+    --safe: #22c55e; --low: #84cc16; --med: #f59e0b;
+    --high: #f97316; --crit: #ef4444; --accent: #0d9488;
+  }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.5; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--bg);
+    border-bottom: 1px solid var(--line); padding: 14px 16px; display: flex;
+    align-items: center; justify-content: space-between; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+  header .badge { font-size: 11px; color: var(--muted); border: 1px solid var(--line);
+    padding: 2px 8px; border-radius: 999px; }
+  main { padding: 16px; padding-bottom: 100px; max-width: 640px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; color: var(--muted); font-size: 13px; }
+  textarea, input[type=text] { width: 100%; background: var(--card2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+    font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 14px;
+    resize: vertical; outline: none; }
+  textarea:focus, input:focus { border-color: var(--accent); }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  button { flex: 1; background: var(--accent); color: white; border: none;
+    border-radius: 10px; padding: 13px; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: opacity .15s; }
+  button:active { opacity: 0.7; }
+  button.secondary { background: var(--card2); color: var(--text);
+    border: 1px solid var(--line); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .tabs { display: flex; background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 4px; margin-bottom: 14px; }
+  .tabs button { background: transparent; color: var(--muted); padding: 9px;
+    font-size: 14px; font-weight: 500; border-radius: 7px; }
+  .tabs button.active { background: var(--card2); color: var(--text); }
+  .result { background: var(--card); border: 1px solid var(--line); border-left-width: 4px;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; animation: slideIn .2s ease; }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .result .top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .result .icon { width: 22px; height: 22px; flex-shrink: 0; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #000; }
+  .result .title { font-weight: 600; font-size: 14px; flex: 1; }
+  .result .lvl { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.03em; }
+  .result .desc { color: var(--muted); font-size: 13px; }
+  .result .detail { color: var(--muted); font-size: 11px; font-family: ui-monospace, monospace;
+    margin-top: 4px; word-break: break-all; opacity: 0.8; }
+  .lvl-safe { background: rgba(34,197,94,0.15); color: var(--safe); }
+  .lvl-low { background: rgba(132,204,22,0.15); color: var(--low); }
+  .lvl-med { background: rgba(245,158,11,0.15); color: var(--med); }
+  .lvl-high { background: rgba(249,115,22,0.15); color: var(--high); }
+  .lvl-crit { background: rgba(239,68,68,0.15); color: var(--crit); }
+  .b-safe { border-left-color: var(--safe); }
+  .b-low { border-left-color: var(--low); }
+  .b-med { border-left-color: var(--med); }
+  .b-high { border-left-color: var(--high); }
+  .b-crit { border-left-color: var(--crit); }
+  .ic-safe { background: var(--safe); } .ic-low { background: var(--low); }
+  .ic-med { background: var(--med); } .ic-high { background: var(--high); }
+  .ic-crit { background: var(--crit); }
+  .empty { text-align: center; color: var(--muted); padding: 40px 20px; font-size: 14px; }
+  .file-drop { border: 2px dashed var(--line); border-radius: 12px; padding: 40px 20px;
+    text-align: center; color: var(--muted); cursor: pointer; transition: all .15s; }
+  .file-drop:active, .file-drop.dragover { border-color: var(--accent); background: rgba(13,148,136,0.08); }
+  .file-drop strong { display: block; color: var(--text); margin-bottom: 4px; font-size: 15px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px; text-align: center; }
+  .stat .n { font-size: 22px; font-weight: 700; }
+  .stat .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+  footer { text-align: center; color: var(--muted); font-size: 11px; padding: 20px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛡️ WA Guard</h1>
+  <span class="badge">offline</span>
+</header>
+
+<main>
+  <div class="stats">
+    <div class="stat"><div class="n" id="statTotal">0</div><div class="l">Dipindai</div></div>
+    <div class="stat"><div class="n" id="statDanger">0</div><div class="l">Bahaya</div></div>
+    <div class="stat"><div class="n" id="statSafe">0</div><div class="l">Aman</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="active" data-tab="link">🔗 Link</button>
+    <button data-tab="file">📎 File</button>
+  </div>
+
+  <div id="tabLink">
+    <div class="card">
+      <h2>Tempel link atau teks pesan</h2>
+      <p>Semua URL di dalam teks akan dipindai satu per satu.</p>
+      <textarea id="linkInput" rows="5" placeholder="https://contoh.com/link-mencurigakan&#10;atau tempel seluruh isi pesan WhatsApp..."></textarea>
+      <div class="row">
+        <button id="scanLinkBtn">Pindai</button>
+        <button class="secondary" id="pasteBtn" style="flex:0 0 90px;">Tempel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tabFile" class="hidden">
+    <div class="card">
+      <h2>Pilih file untuk diperiksa</h2>
+      <p>Nama, ekstensi, dan ukuran file diperiksa. Tidak ada file yang diunggah.</p>
+      <div class="file-drop" id="fileDrop">
+        <strong>📂 Ketuk untuk pilih file</strong>
+        <span>atau tarik file ke sini</span>
+      </div>
+      <input type="file" id="fileInput" class="hidden">
+    </div>
+  </div>
+
+  <div id="results"></div>
+  <div id="emptyState" class="empty">Belum ada hasil. Pindai link atau file dulu.</div>
+
+  <footer>
+    Pemindaian berjalan lokal di perangkat. Tidak ada data yang dikirim keluar.
+  </footer>
+</main>
+
+<script>
+"use strict";
+
+// ============ KONFIGURASI DETEKSI ============
+const SUSPICIOUS_TLDS = [
+  '.tk', '.ml', '.ga', '.cf', '.gq', '.xyz', '.top', '.buzz',
+  '.click', '.link', '.work', '.loan', '.zip', '.mov', '.country',
+  '.stream', '.download', '.review', '.win', '.bid'
+];
+
+const BRANDS = {
+  'whatsapp': ['whatsapp.com', 'wa.me', 'whatsapp.net'],
+  'facebook': ['facebook.com', 'fb.com', 'fb.me'],
+  'instagram': ['instagram.com'],
+  'telegram': ['telegram.org', 't.me'],
+  'bca': ['bca.co.id'],
+  'bri': ['bri.co.id'],
+  'bni': ['bni.co.id'],
+  'mandiri': ['bankmandiri.co.id'],
+  'dana': ['dana.id'],
+  'ovo': ['ovo.id'],
+  'gopay': ['gopay.co.id', 'gojek.com'],
+  'shopee': ['shopee.co.id', 'shopee.com'],
+  'tokopedia': ['tokopedia.com'],
+  'telkomsel': ['telkomsel.com'],
+  'indosat': ['indosat.com', 'im3.id'],
+  'jne': ['jne.co.id'],
+  'jnt': ['jnt.co.id'],
+  'pos': ['posindonesia.co.id']
+};
+
+const PHISH_KEYWORDS = [
+  'login', 'verify', 'verifikasi', 'konfirmasi', 'akun', 'password',
+  'otp', 'kode', 'hadiah', 'menang', 'undian', 'gratis', 'bonus',
+  'klaim', 'update', 'secure', 'recovery', 'pemenang', 'selamat',
+  'kartu', 'pin', 'transfer', 'rekening', 'kurir', 'paket'
+];
+
+const DANGEROUS_EXT = [
+  '.apk', '.exe', '.scr', '.bat', '.cmd', '.com', '.pif', '.vbs',
+  '.js', '.jse', '.wsf', '.wsh', '.ps1', '.msi', '.jar', '.hta',
+  '.cpl', '.dll', '.pkg', '.deb', '.rpm'
+];
+
+const MACRO_EXT = ['.docm', '.xlsm', '.pptm'];
+const INNOCUOUS_EXT = ['.jpg', '.jpeg', '.png', '.gif', '.pdf', '.docx', '.mp4', '.mp3', '.txt'];
+
+// ============ STATE ============
+let stats = { total: 0, danger: 0, safe: 0 };
+
+// ============ LINK SCANNER ============
+function extractUrls(text) {
+  const re = /https?:\/\/[^\s<>"']+/gi;
+  return (text.match(re) || []).map(u => u.replace(/[.,;:!?)]+$/, ''));
+}
+
+function isOfficialHost(host, brand) {
+  const list = BRANDS[brand] || [];
+  return list.some(d => host === d || host.endsWith('.' + d));
+}
+
+function scanUrl(rawUrl) {
+  const threats = [];
+  let uri;
+  try {
+    uri = new URL(rawUrl.trim());
+  } catch (e) {
+    return [{ title: 'URL tidak valid', description: 'Tidak bisa dibaca sebagai URL.', level: 'med' }];
+  }
+
+  if (uri.protocol === 'http:') {
+    threats.push({ title: 'HTTP tanpa enkripsi', description: 'Koneksi tidak terenkripsi, data bisa disadap.', level: 'med' });
+  }
+
+  const host = uri.hostname.toLowerCase();
+  const full = rawUrl.toLowerCase();
+
+  // IP literal
+  if (/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host)) {
+    threats.push({ title: 'Host berupa alamat IP', description: 'Link phishing sering pakai IP langsung, bukan domain.', level: 'high', detail: host });
+  }
+
+  // TLD mencurigakan
+  for (const tld of SUSPICIOUS_TLDS) {
+    if (host.endsWith(tld)) {
+      threats.push({ title: 'Domain TLD mencurigakan', description: 'TLD ' + tld + ' sering dipakai untuk link phishing murah.', level: 'high', detail: host });
+      break;
+    }
+  }
+
+  // Typosquatting
+  for (const brand in BRANDS) {
+    if (host.includes(brand) && !isOfficialHost(host, brand)) {
+      threats.push({ title: 'Domain mirip brand resmi', description: 'Host mengandung "' + brand + '" tapi bukan domain resmi.', level: 'high', detail: host });
+      break;
+    }
+  }
+
+  // Subdomain berlebihan
+  if (host.split('.').length > 4) {
+    threats.push({ title: 'Subdomain berlebihan', description: 'Banyak subdomain sering dipakai menyamarkan domain asli.', level: 'med', detail: host });
+  }
+
+  // Keyword phishing
+  const pathQuery = (uri.pathname + uri.search).toLowerCase();
+  for (const kw of PHISH_KEYWORDS) {
+    if (pathQuery.includes(kw)) {
+      threats.push({ title: 'Kata kunci phishing', description: 'URL mengandung "' + kw + '" yang lazim di halaman palsu.', level: 'med', detail: uri.pathname });
+      break;
+    }
+  }
+
+  // Redirect
+  for (const p of ['url=', 'redirect=', 'next=', 'goto=', 'target=']) {
+    if (full.includes(p) && decodeURIComponent(full).includes('http', full.indexOf(p))) {
+      threats.push({ title: 'Potensi redirect', description: 'URL berisi parameter redirect ke tujuan lain.', level: 'med' });
+      break;
+    }
+  }
+
+  // Punycode / karakter non-ASCII
+  if (host.includes('xn--')) {
+    threats.push({ title: 'Domain punycode', description: 'Domain memakai karakter internasional yang bisa menyamarkan huruf.', level: 'high', detail: host });
+  }
+
+  if (threats.length === 0) {
+    threats.push({ title: 'Tidak ada indikator bahaya', description: 'Tidak ditemukan pola phishing yang dikenal.', level: 'safe', detail: host });
+  }
+
+  return threats;
+}
+
+// ============ FILE SCANNER ============
+function scanFile(file) {
+  const threats = [];
+  const name = file.name.toLowerCase();
+  const size = file.size;
+
+  // Ekstensi berbahaya
+  for (const ext of DANGEROUS_EXT) {
+    if (name.endsWith(ext)) {
+      threats.push({ title: 'File executable', description: 'File ' + ext + ' bisa menjalankan kode di perangkat.', level: 'crit', detail: name });
+      break;
+    }
+  }
+
+  // Ekstensi ganda
+  const parts = name.split('.');
+  if (parts.length > 2) {
+    const secondLast = '.' + parts[parts.length - 2];
+    if (INNOCUOUS_EXT.includes(secondLast) && DANGEROUS_EXT.includes('.' + parts[parts.length - 1])) {
+      threats.push({ title: 'Ekstensi ganda', description: 'Nama file menyamarkan executable sebagai file biasa.', level: 'crit', detail: name });
+    }
+  }
+
+  // Macro
+  for (const ext of MACRO_EXT) {
+    if (name.endsWith(ext)) {
+      threats.push({ title: 'Dokumen ber-macro', description: 'File ' + ext + ' bisa berisi macro berbahaya.', level: 'high', detail: name });
+      break;
+    }
+  }
+
+  // Ukuran tidak wajar
+  if (size < 1024 && INNOCUOUS_EXT.some(e => name.endsWith(e))) {
+    threats.push({ title: 'Ukuran file tidak wajar', description: 'File media/dokumen di bawah 1 KB, kemungkinan stub.', level: 'med', detail: size + ' byte' });
+  }
+
+  // Nama file mencurigakan
+  if (/[\u202A-\u202E\u200E\u200F]/.test(file.name)) {
+    threats.push({ title: 'Karakter Unicode tersembunyi', description: 'Nama file memakai karakter arah teks yang bisa menyamarkan ekstensi.', level: 'crit' });
+  }
+
+  if (threats.length === 0) {
+    threats.push({ title: 'Tidak ada indikator bahaya', description: 'Ekstensi dan ukuran file tidak mencurigakan.', level: 'safe', detail: name + ' (' + formatSize(size) + ')' });
+  }
+
+  return threats;
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1048576).toFixed(1) + ' MB';
+}
+
+// ============ RENDER ============
+const LVL_LABEL = { safe: 'Aman', low: 'Rendah', med: 'Sedang', high: 'Tinggi', crit: 'Kritis' };
+const LVL_ICON = { safe: '✓', low: 'i', med: '!', high: '!', crit: '×' };
+
+function renderResults(threats) {
+  const results = document.getElementById('results');
+  const empty = document.getElementById('emptyState');
+  results.innerHTML = '';
+  if (threats.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  let maxLevel = 'safe';
+  const order = { safe: 0, low: 1, med: 2, high: 3, crit: 4 };
+
+  threats.forEach(t => {
+    if (order[t.level] > order[maxLevel]) maxLevel = t.level;
+    const el = document.createElement('div');
+    el.className = 'result b-' + t.level;
+    el.innerHTML =
+      '<div class="top">' +
+        '<div class="icon ic-' + t.level + '">' + LVL_ICON[t.level] + '</div>' +
+        '<div class="title">' + escapeHtml(t.title) + '</div>' +
+        '<div class="lvl lvl-' + t.level + '">' + LVL_LABEL[t.level] + '</div>' +
+      '</div>' +
+      '<div class="desc">' + escapeHtml(t.description) + '</div>' +
+      (t.detail ? '<div class="detail">' + escapeHtml(t.detail) + '</div>' : '');
+    results.appendChild(el);
+  });
+
+  stats.total++;
+  if (maxLevel === 'safe' || maxLevel === 'low') stats.safe++;
+  else stats.danger++;
+  updateStats();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function updateStats() {
+  document.getElementById('statTotal').textContent = stats.total;
+  document.getElementById('statDanger').textContent = stats.danger;
+  document.getElementById('statSafe').textContent = stats.safe;
+}
+
+// ============ EVENT ============
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tabLink').classList.toggle('hidden', tab !== 'link');
+    document.getElementById('tabFile').classList.toggle('hidden', tab !== 'file');
+  });
+});
+
+document.getElementById('scanLinkBtn').addEventListener('click', () => {
+  const text = document.getElementById('linkInput').value.trim();
+  if (!text) return;
+  const urls = extractUrls(text);
+  const targets = urls.length > 0 ? urls : [text];
+  const all = [];
+  targets.forEach(u => scanUrl(u).forEach(t => all.push(t)));
+  renderResults(all);
+});
+
+document.getElementById('pasteBtn').addEventListener('click', async () => {
+  try {
+    const text = await navigator.clipboard.readText();
+    document.getElementById('linkInput').value = text;
+  } catch (e) {
+    alert('Clipboard tidak bisa diakses. Tempel manual dengan menekan lama di kolom input.');
+  }
+});
+
+const fileInput = document.getElementById('fileInput');
+const fileDrop = document.getElementById('fileDrop');
+
+fileDrop.addEventListener('click', () => fileInput.click());
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    const file = fileInput.files[0];
+    const threats = scanFile(file);
+    renderResults(threats);
+    fileInput.value = '';
+  }
+});
+
+fileDrop.addEventListener('dragover', e => { e.preventDefault(); fileDrop.classList.add('dragover'); });
+fileDrop.addEventListener('dragleave', () => fileDrop.classList.remove('dragover'));
+fileDrop.addEventListener('drop', e => {
+  e.preventDefault();
+  fileDrop.classList.remove('dragover');
+  if (e.dataTransfer.files.length > 0) {
+    const threats = scanFile(e.dataTransfer.files[0]);
+    renderResults(threats);
+  }
+});
+
+// Handle share target: link yang dibagikan dari WhatsApp via share sheet
+const params = new URLSearchParams(location.search);
+if (params.get('text')) {
+  document.getElementById('linkInput').value = params.get('text');
+}
+if (params.get('url')) {
+  document.getElementById('linkInput').value = params.get('url');
+}
+</script>
+</body>
+</html>
